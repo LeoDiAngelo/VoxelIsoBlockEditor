@@ -1,6 +1,9 @@
 # Validation and acceptance matrix
 
-Read HANDOVER first. For each task record Pass / Fail / Not run, exact command and outcome, test counts, environment, and artifacts. A successful build, 0 current errors in IDE, inspected code, or a zero-test invocation is not a runtime test.
+Follow [AGENT_RULES_V5.md](AGENT_RULES_V5.md). Orchestrator verifies HANDOVER/checkpoint and candidate; specialists use their scoped handoff. For each task record Pass / Fail / Not run, exact command and outcome, test counts, environment, and artifacts. A successful build, 0 current errors in IDE, inspected code, or a zero-test invocation is not a runtime test.
+
+## Agent-memory format checks
+From the repository root, run `pwsh -NoLogo -NoProfile -File scripts/AgentMemory.ps1 SelfTest` and `pwsh -NoLogo -NoProfile -File scripts/AgentMemory.ps1 Validate`. The former is offline and isolated in a uniquely marked temp directory; the latter checks compact numbered history files and `docs/memory/ROADMAP.md`. Missing Orchestrator-owned shared-memory initialization is BLOCKED, not a pass. `ReadRecent` reads at most ten total compact records. Do not edit legacy history files.
 
 ## Windows baseline
 From repo root in Developer PowerShell, check `git status --short --branch`, `dotnet --info`, then:
@@ -29,7 +32,7 @@ Only run tests after discovering a real test project; record actual test count. 
 Measure Release build, same machine (owner RTX 3080 if available), resolution/DPI, window, VSync/sampling, graphics driver, seed, camera and overlay flags. Warm up before multiple repeated steady-state trials; separately measure cold startup, scene switch and rapid edit bursts. Match workloads: small sparse, existing 10k/50k/100k/250k stress options where present, and logical 256³ packed scene. Record actual buttons/scenarios discovered in current code. Use profiler/frame timings; median and p95/p99 frame times, FPS, build/upload duration, edit-to-visible latency, dirty/rebuilt/live chunks, draw calls, vertices/triangles, allocations, GC and memory. 60 FPS target is 16.67 ms/frame; do not infer render cost from reported FPS alone. Compare before/after, reject correctness regressions even if faster, state uncertainty. No fabricated numbers. Do not enforce an unmeasured hard speedup; agree thresholds with owner.
 
 ## Completion
-Inspect git diff for unintended changes; verify each changed path and relevant invariants. Update HANDOVER with verification evidence, remaining risks and next step. Do not automatically commit/push.
+Inspect git diff for unintended changes; verify each changed path and relevant invariants. Orchestrator records authorized checkpoint evidence and one next step; other roles return proposed concise memory records. Do not automatically commit/push.
 
 ## Candidate identity and role gates
 Record base revision, HEAD, branch, status and exact candidate diff (hash when available) before each role review. Any changes affecting prior evidence require rerunning the affected gates. Use docs/HANDOFF_TEMPLATE.md. Mandatory unknown or unexecuted tests block release; justify any N/A. Follow docs/AGENT_WORKFLOW.md.

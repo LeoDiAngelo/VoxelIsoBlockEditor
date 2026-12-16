@@ -1,15 +1,15 @@
-# Known issues and open work
+# Kända problem och öppna blockerare
 
-Initial static review, not runtime-confirmed. See ../QUALITY_REVIEW.md for file/method/line evidence, and ../VALIDATION.md for regression coverage. Do not mark resolved without actual candidate-specific verification. Update status with date, evidence link and remaining limitations.
+Uppdaterad mot live HEAD `98f61df` och Q1-evidens 2026-12-16. Prioriteterna Q2–Q7 är tidigare statiska risker, inte ny runtime-verifiering. Ändra status först när kandidatens aktuella evidens stöder det.
 
-| ID | Priority | Status | Summary |
+| ID | Prioritet | Status | Sammanfattning och evidens |
 |---|---|---|---|
-| Q1 | P1 | OPEN / source risk | Superseded dirty/full generations may lose coverage; deterministic normal and packed repro first. |
-| Q2 | P1 | OPEN / source risk | Worker/upload faults and acknowledgement/recovery. |
-| Q3 | P1 | OPEN / source risk | Bounded scene parser, atomic save/load and compatibility. |
-| Q4 | P1 | OPEN / source risk | Failed mutations, palette saturation, occupancy/index consistency. |
-| Q5 | P2 | OPEN / unverified | WPF/GPU lifecycle resize/reload/reset. |
-| Q6 | P2 | OPEN / unmeasured | Snapshot/upload latency and allocations; comparable perf baseline required. |
-| Q7 | P2 | OPEN / source observation | No formal tests in supplied solution, testability and documentation gaps. |
+| Q1 | P1 | REPRODUCERAD / blockerad av ägarbeslut | Superseded dirty/full builds tappar coverage i sparse och packed. QA: 2 expected-red, 0 pass, 0 skipped. Full rapport i legacy `TEST_HISTORY.md` under `EV-20261216T025428Z-Q1-001-QA-R2`; produktionfix inte godkänd. |
+| Q2 | P1 | ÖPPEN / källrisk | Worker/upload-fel, acknowledgement och återhämtning; se `docs/QUALITY_REVIEW.md` och `docs/VALIDATION.md`. |
+| Q3 | P1 | ÖPPEN / källrisk | Begränsad scene parser, atomic save/load och IBOX/JSON compatibility. |
+| Q4 | P1 | ÖPPEN / källrisk | Mutationsfel, palettegräns, occupancy/index/selection och transaktioner. |
+| Q5 | P2 | ÖPPEN / ej runtime-verifierad | WPF/GPU lifecycle, unload/reload, resize och graphics reset. |
+| Q6 | P2 | ÖPPEN / ej mätt | Snapshot/upload latency, frame-time percentiles, allocations och memory. |
+| Q7 | P2 | DELVIS ÅTGÄRDAD | XUnit-projekt och två Q1-testfall finns; breddad regression, runtime och CI-verifiering återstår. |
 
-Priority: Windows baseline first, Q1 reproduction and owner-approved fix, then Q2–Q5, measured Q6 and focused Q7. Test project setup may be a separate prerequisite task. Never claim initial hypotheses are reproduced unless observed.
+Nästa steg är `Q1-DECISION` i `ROADMAP.md`: ägaren godkänner eller avstår från separat produktionsfix. Se arkitekturinvarianter i `PROJECT_STATE.md` och `ARCHITECTURE_DECISIONS.md`

@@ -26,6 +26,14 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Validate agent-memory format
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & pwsh -NoLogo -NoProfile -File scripts/AgentMemory.ps1 -Action SelfTest
+          if ($LASTEXITCODE -ne 0) { throw "Agent-memory SelfTest failed: $LASTEXITCODE" }
+          & pwsh -NoLogo -NoProfile -File scripts/AgentMemory.ps1 -Action Validate
+          if ($LASTEXITCODE -ne 0) { throw "Agent-memory Validate failed: $LASTEXITCODE" }
       - name: Restore
         run: dotnet restore VoxelIsoBlockEditor.sln
       - name: Build Debug

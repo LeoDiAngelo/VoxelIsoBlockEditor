@@ -1,26 +1,11 @@
-# Current task checkpoint
+# Aktuell checkpoint
 
-- Checkpoint ID: CP-20261216T025428Z-Q1-001-CLOSE
-- Previous published checkpoint: CP-20261216T023838Z-Q1-001-DEV-R2 (full record in SESSION_HISTORY.md)
-- Publication: PUBLISHED; matching SESSION_HISTORY marker appended after pointer/evidence verification.
-- Active task: Q1-001 test-project setup and pre-fix dirty-coverage reproduction.
-- State: AWAITING_OWNER_DECISION
-- Stage: Developer implementation (repair round 2/2), independent QA, and Code Reviewer are complete. The test-only candidate is reviewed; known production dirty-coverage failure remains uncorrected and requires separate owner approval.
-- Branch/base: `dev` / `d46b1c645d555340bdca947387b9697eee26e77d`, tracking `origin/dev`; no staged changes. Seven-file code/test candidate hashes are recorded below. Memory/checkpoint files are also modified in the worktree. No commit, push, merge, or branch switch.
-- Owner authorization: this repair round's explicit scope and acceptance criteria were supplied in the task handoff. No commit, push or merge authorization.
-- Candidate code paths and SHA-256:
-  - `ChunkBuildScheduler.cs` — `9C5384E6B6252F3BEE7E0311F8E43E9A8D2A1CBD18B91DA8EC6FDB4533200296`
-  - `ChunkedVoxelRenderer.cs` — `BE1A30475C8189115358202C9F65A9126F13E4398A02FC23C2843DF8C979873B`
-  - `RenderChunkStore.cs` — `F99387836E27038BA3FF830FCAC1395D0CA4691FBE245D7E9CA52FD04D351FA3`
-  - `VoxelIsoBlockEditor.csproj` — `C9FC2E9347C5DC29253E81B28119DE7A12EA057FCFE44C0F43C7C8D09426AC6E`
-  - `VoxelIsoBlockEditor.sln` — `E27427E57FA3AE90CB970AEA0D1F7B73C1FA7DCFFCD944B0FFB67007832D7B23`
-  - `tests/VoxelIsoBlockEditor.Tests/UnitTest1.cs` — `7C13303E05DD26B622B2F1C6B4D44817A30BCB8A19AF807AAF3BA9311AF13F90`
-  - `tests/VoxelIsoBlockEditor.Tests/VoxelIsoBlockEditor.Tests.csproj` — `5EC4E4EEA5A1792705DF63703790BC3EB9D664BA6A2BE23A1CCA26361AB8D4BD`
-  - Content fingerprint over the seven sorted path/hash records: `157D9B6639AC99C7D976F02B6B1809A459FF82BBDCA436DEBD15C167B89D878C`.
-- Evidence: Developer `EV-20261216T023838Z-Q1-001-DEV-R2`; independent QA `EV-20261216T025428Z-Q1-001-QA-R2`; Code Reviewer `EV-20261216T025428Z-Q1-001-REVIEW-R2`. QA discovered exactly two tests and reran them: 2 failed, 0 passed, 0 skipped, solely on sparse missing chunk `[0, 65536]` vs `[65536]` and a missing packed cavity triangle in chunk 0. These are expected-red reproductions, not a passing correctness gate. Reviewer PASS applies only to the test/instrumentation candidate; the underlying P1 remains.
-- Build evidence: Developer reports Windows baseline restore PASS; baseline Debug/Release builds PASS with one existing NETSDK1206 warning each. Developer reports candidate restore PASS; final Debug and Release solution builds with `--no-restore` PASS (0 warnings/errors each). QA did not repeat full builds. `git diff --check` PASS. No TRX/binlog artifact retained in the handoff.
-- Cleanup evidence: both expected-red test executions reached worker completion and exercised cleanup after completed/fault-free workers; renderer and gate were disposed after the actual worker Tasks completed. Timeout/deferred-lifetime, worker-task fault, gate-set exception and disposal-exception branches were not exercised. A timeout is bounded; its branch does not dispose while a worker is still running and roots the relevant objects until task completion.
-- Environment: Windows; test output reports .NET 8.0.34. Restore was reported PASS by Developer; WPF/GPU runtime, GUI smoke, performance, CI and timeout/fault cleanup branches were NOT RUN. Specialist model identities were not exposed; owner reports GPT-6 Luna in the main UI, not independently verified for delegates.
-- Repair rounds: 2/2; budget exhausted. Do not make additional repairs absent new owner direction.
-- In-flight/unknown operations: none known. No commit/push/merge, package change, framework retarget or branch switch.
-- Next action: owner decides whether to separately authorize a production dirty-coverage fix or leave Q1 open. Preserve the expected-red tests; do not claim application correctness or release readiness.
+- Checkpoint-ID: CP-20261216T040425Z-AEF5-001-R2-CLOSE; föregående publicerad: CP-20261216T034416Z-AEF5-001-CLOSE.
+- Status: PUBLISHED; HANDOVER pekar på samma checkpoint. Separat publiceringskvitto finns i `SESSION_HISTORY_0001.md`.
+- Uppgift: AEF5-001 slutförd, Tier C, reparationsrunda 2/2. Ägaren godkände ramverksmigreringen och dess verifiering.
+- Baslinje: `dev`, HEAD `98f61df74cdc015d52052345e34224fedad55cf8`, origin/dev. Kandidaten består av 22 ändrade spårade och 6 ospårade AEF5-filer; inget staged.
+- AEF5: sju agentroller/frontmatter och delegeringsflöde bevarade; Orchestrator ensam minnesskrivare; centrala regler i `docs/AGENT_RULES_V5.md`; kompakt append-only minne, 10-postfönster, 100-post rollover, svensk roadmap och Tier-styrning.
+- Slutlig rättning: `scripts/AgentMemory.ps1` SelfTest provar nu ogiltigt och giltigt `Deferred`-upplåsningsvillkor. SelfTest/Validate/ReadRecent/git diff --check PASS; fokuserad Reviewer PASS, självgranskning enligt rapporten. Build, applikationstester och CI NOT RUN.
+- Q1 bevarat: två CPU-only regressionstester kvarstår förväntat röda (2 fail, 0 pass, 0 skipped); känd P1 dirty-coverage-defekt är olöst och produktionsfix ej godkänd. Fullständig evidens och hash finns i oförändrade legacy `SESSION_HISTORY.md`/`TEST_HISTORY.md`; detaljer: `EV-20261216T025428Z-Q1-001-QA-R2` och `EV-20261216T025428Z-Q1-001-REVIEW-R2`.
+- AEF5 evidens: `docs/memory/AEF5-001-EVIDENCE.md`; tokenförbrukning ej exponerad av hosten. Inga produktionsfiler eller befintliga testfiler ändrades. Ingen commit, push eller merge.
+- Nästa steg: ägaren beslutar uttryckligen om Q1-produktionsfix (`Q1-DECISION` i `ROADMAP.md`).

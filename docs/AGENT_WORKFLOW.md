@@ -1,6 +1,6 @@
-# Engineering workflow v4
+# Agent workflow v5.0
 
-Owner: Lennart Svensson. Orchestrator coordinates six specialist profiles. Rules are guidance, not a deterministic execution engine or security boundary. Current Visual Studio new Chat supports eligible custom-agent delegation; legacy Chat may require manual sessions. Verify actual tool availability; do not invent invocations. Profile files use documented name/description only; no hardcoded model or platform-specific tool names.
+Owner: Lennart Svensson. Shared rules are in [AGENT_RULES_V5.md](AGENT_RULES_V5.md); this file defines the workflow. Orchestrator coordinates six specialist profiles. Rules are guidance, not a deterministic execution engine or security boundary. Verify actual delegation capability; otherwise provide a manual handoff and never invent activity. Profiles use supported name/description frontmatter only; no hardcoded model/platform tool names.
 
 ## Branch policy
 - main: release baseline; read-only. Work on dev or explicitly approved feature branch based on dev.
@@ -19,11 +19,11 @@ Owner: Lennart Svensson. Orchestrator coordinates six specialist profiles. Rules
 | Release | same candidate, all relevant gate records, action recommendation | owner approval; no missing mandatory evidence |
 | Finish / Orchestrator | consolidate authorized HANDOVER update, summarize findings | owner reviews diff |
 
-Read-only requests stop after relevant analysis. Routine implementation uses Architect → Developer → QA → Reviewer; Performance and Release only when relevant/requested. Narrow tasks may have a short architecture plan, but no bypass of acceptance approval or required checks. A trivial documentation-only change does not require GPU tests. Record justified N/A. Full baseline audits are not repeated for every role.
+Read-only requests stop after relevant analysis. Use the Tier A/B/C routing below; no tier bypasses owner approval or applicable validation/review gates. Performance and Release are invoked only when relevant/requested. Documentation-only changes do not need GPU tests. Reuse unchanged baseline evidence rather than repeating full audits.
 
 ## Shared memory and session lifecycle
 - Follow docs/SESSION_RECOVERY.md before dispatch and on resume. The Orchestrator reads mandatory state then selects relevant role, passing checkpoint ID, branch/candidate, approved scope, unresolved gates, repair count and focused evidence.
-- Persist milestone handoffs through an authorized single-writer checkpoint; read-only roles return evidence. Checkpoint before context compaction/model switch when possible; if unavailable ask owner to save/continue manually. Never assume a new session inherits chat history or that a quota resets.
+- Orchestrator alone persists shared-memory checkpoints; specialists return compact evidence. Checkpoint before context compaction/model switch when possible; if unavailable ask owner to save/continue manually. Never assume a new session inherits chat history or that a quota resets.
 - Session restart does not restart the task or the repair budget. Only resumed, verified incomplete work may proceed, after reconciling actual Git state. On partial publication or pending operations, stop and inspect before replay.
 - Gate results belong to a candidate, not an agent or session. Preserve history; re-run affected gates if candidate/acceptance changes.
 
@@ -38,6 +38,15 @@ Read-only requests stop after relevant analysis. Routine implementation uses Arc
 
 ## Host compatibility
 Select Orchestrator in new Chat, verify it can use an eligible specialist through actual delegation, and inspect evidence of returned subagent activity. If unavailable, Orchestrator must output the next manual handoff; select that role in a fresh session and pass report. An explicitly requested single-agent sequential review is labelled SELF-REVIEW, not independent QA. GitHub Actions CI is a separate deterministic build/test check (see docs/CI_QUALITY_GATE.md), not an AI agent.
+
+## Tiering (all relevant gates remain required)
+- **A:** architecture-critical boundaries, concurrency, persistence, command/index invariants or significant risk. Use Architect → Developer → QA → Reviewer; Performance only for measurable performance scope, Release only when requested.
+- **B:** bounded work following an established pattern. Developer, focused QA and Reviewer; add Architect when a contract/invariant is affected. Reuse unchanged evidence.
+- **C:** mature, very-low-risk work. Minimum scoped implementation, relevant validation and diff review. Do not waive applicable tests or approvals; documentation-only edits do not need GPU validation.
+- Orchestrator labels the tier and ends every handoff with one concrete next step. Do not create admin-only iterations or repeat full scans without changed evidence.
+
+## Context and budget
+Orchestrator loads core checkpoint/project state and the latest ten compact history posts total; specialists consume focused handoffs and only task-relevant files. Shared rules define single-writer memory, immutable legacy histories and roadmap format. Plan within 35,000 tokens per round and state actual usage only when observable; otherwise report unavailable.
 
 Official references:
 - https://learn.microsoft.com/visualstudio/ide/copilot-specialized-agents

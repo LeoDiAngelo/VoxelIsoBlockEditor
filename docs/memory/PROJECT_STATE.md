@@ -1,16 +1,10 @@
-# Project state — rolling summary
+# Projektläge — auktoritativ kärna
 
-Rolling state reconciled on 2026-12-16 against the live repository and session evidence. Historical archive facts below remain identified as such.
-
-- Owner: Lennart Svensson (LeoDiAngelo).
-- Archive baseline: dc10b57626244bd69dfea99f80fb5e57afb30a46; v140.11 is the latest identifiable historical note. Latest live Git verification: branch `dev`, HEAD `d46b1c6`, tracking `origin/dev`; the working tree has the uncommitted Q1 candidate and checkpoint updates. HEAD `d46b1c6` records memory changes after `73dcc77`; the Q1 source/test candidate remains uncommitted.
-- Verified local Git executable for this Visual Studio 2026 Community installation: `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe`; invoke by absolute path when needed, without PATH changes or installation.
-- .NET 8 Windows / WPF / MonoGame.Framework.WpfInterop 1.9.2; namespace IsoBlockCharacterEditor; solution VoxelIsoBlockEditor.sln.
-- Grid 256³ max; 32³ chunks; CoordinateHelper 8-bit axes; normal VoxelWorld authoritative, separate procedural packed full grid.
-- CPU worker snapshots; GPU/UI owning-thread resources; scheduler generation/dirty acknowledgement; preserve shape geometry, command consistency, IBOX and legacy JSON.
-- Initial static analysis: docs/QUALITY_REVIEW.md. Architecture decisions: ARCHITECTURE_DECISIONS.md. Issues: KNOWN_ISSUES.md. Validation: ../VALIDATION.md.
-- Host: owner-confirmed Visual Studio 2026 18.13.1 with the new Copilot Chat experience. An actual Architect delegation for DELEGATION-SMOKE-001 returned its read-only README findings; see EV-20261216T003400Z-SETUP-002. This verifies the observed host session only.
-- Q1-001 has a separate `tests/VoxelIsoBlockEditor.Tests` xUnit project and two deterministic CPU-only sparse/packed dirty-coverage regressions. Both are expected-red on the known Q1 issue. Developer reports Windows restore and baseline/candidate Debug and Release builds passed; QA independently reran the two tests (2 failed, 0 passed/skipped). Code Reviewer passed the test/instrumentation candidate but confirmed the production dirty-coverage issue remains P1. No production behavior fix is authorized.
-- WPF/GPU runtime, interactive UI, performance, CI, timeout-path/fault-injection cleanup checks remain NOT RUN. The initial supplied archive had no formal test project; the current live repository now does.
-- Current rollout: engineering pack v4; all previous instruction paths retained. Test-only worker-completion instrumentation and a behavior-neutral internal store seam exist for CPU testing; no production dirty-coverage fix. See TASK_STATE.md and root HANDOVER.md.
-- Do not overwrite live project state with this initial snapshot after installation. Update only verified facts and link their source/evidence.
+- Ägare: Lennart Svensson (LeoDiAngelo). Senast verifierad 2026-12-16: branch `dev`, HEAD `98f61df74cdc015d52052345e34224fedad55cf8`, tracking `origin/dev`; Q1-kandidaten är incheckad. AEF5-kandidatens dokument-/scriptändringar ligger ännu i arbetsytan.
+- Stack: C#/.NET 8 Windows, WPF, MonoGame.Framework.WpfInterop 1.9.2; namespace `IsoBlockCharacterEditor`; solution `VoxelIsoBlockEditor.sln`. Ändra inte stack, paket eller renderer obehörigt.
+- Grid: max 256 celler/axel, chunk 32³; CoordinateHelper äger 8-bitars koordinat/key-layout. Normal sparsam scen och packed procedural full-grid är separata; 256³ är logiska celler, inte inlämnade kubmeshar.
+- Arkitektur: VoxelWorld är auktoritativ occupancy; world, pieces, index, selection och pick-cache måste vara konsistenta. CPU-workers använder immutable snapshots och rör inte GraphicsDevice. GPU-resource ownership ligger på render/UI-tråden. Dirty coverage överlever fel, avbrott och supersedence tills giltig upload kvitterar den.
+- Bevara kommandotransaktioner, undo/redo, greediest full-cube meshing, authored shape-geometri, face culling, picking/cameratransforms, pooled-array-ägarskap och IBOX v2/legacy JSON. Se `docs/AGENT_RULES_V5.md` och `docs/memory/ARCHITECTURE_DECISIONS.md`.
+- Q1 blockerare: reproducerad P1 dirty-coverage-defekt i både sparse och packed superseded builds. QA fann 2 expected-red, 0 pass, 0 skipped; reviewer-pass gäller testkandidat, inte produktionsfix. Produktionsändring kräver separat ägarbeslut. Oförändrade fullständiga bevis: `docs/memory/SESSION_HISTORY.md` och `docs/memory/TEST_HISTORY.md`.
+- Övriga prioriterade risker Q2–Q7: worker/upload-fel; parser/atomic save; world/index failure consistency; WPF/GPU lifecycle; mätbaserad prestanda; bredare riktade regressionsfall. `docs/memory/KNOWN_ISSUES.md` och den inkrementella `docs/memory/ROADMAP.md` är aktuell status.
+- Historikens normala fönster är de tio senaste posterna totalt. Aktuellt tillstånd, kritiska beslut och blockerare finns alltid i detta dokument och andra kärnfiler, oberoende av historikfönstret.

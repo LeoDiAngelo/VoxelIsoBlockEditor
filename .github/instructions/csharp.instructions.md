@@ -12,4 +12,4 @@ Read HANDOVER.md and repository instructions before editing.
 - Preserve existing camera, picking, packed overlays, authored meshes, greedy cubes and rendering contracts. Do not change winding, shape rotation, transforms or packed data semantics without targeted tests.
 - Do not use LINQ or introduce tuple/delegate/iterator allocations in sensitive renderer/mesh loops. This is not a blanket prohibition on readable non-hot-path code.
 - Prefer deterministic tests with explicit seeds, boundary cases and failure injection. Review resource lifetime for load/unload, resize and graphics reset. No broad catch-and-ignore or fire-and-forget faults.
-- Report actual build/test outcomes and update HANDOVER on implementation completion.
+- Report actual build/test outcomes in Swedish. In every workflow, return evidence to Orchestrator; specialists never write HANDOVER or shared memory.
