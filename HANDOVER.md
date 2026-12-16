@@ -3,14 +3,14 @@ Owner: Lennart Svensson (LeoDiAngelo)
 Initialized from supplied archive, 2026-12-15; engineering-agent pack v4 prepared 2026-12-16. **Read this file first on every task.**
 
 ## Latest published checkpoint
-- ID: CP-20261216T003400Z-Q1-001 (PUBLISHED; verify matching TASK_STATE and SESSION_HISTORY markers before resuming).
+- ID: CP-20261216T012258Z-Q1-UI-MODEL (PUBLISHED; verify matching TASK_STATE and SESSION_HISTORY markers before resuming).
 - Read docs/SESSION_RECOVERY.md and docs/memory/TASK_STATE.md immediately after repository instructions. Verify matching publication markers in docs/memory/SESSION_HISTORY.md before resuming.
-- Previous checkpoint: CP-INIT-V4 (initial package snapshot; preserved in SESSION_HISTORY).
-- Next: await owner instruction to start Q1-001 execution. Approved scope: Windows baseline, technical plan and minimal xUnit test project reproducing Q1; no production fix without separate approval.
+- Previous checkpoint: CP-20261216T010742Z-Q1-PAUSE-CONFIG (PUBLISHED; preserved in SESSION_HISTORY).
+- Next: Q1-001 remains PAUSED. Owner approved selecting GPT-6 Luna in the Visual Studio model picker if available; no agent-file or terminal-approval change is authorized. Verify availability and delegated-agent behavior before any further config proposal or Developer handoff.
 - Update this pointer and next action only through the authorized single-writer checkpoint protocol. Preserve the baseline and earlier session records.
 
 ## Baseline and evidence
-Archive: VoxelIsoBlockEditor-main.zip, archive commit comment dc10b57626244bd69dfea99f80fb5e57afb30a46. Latest historical verification note v140.11 (multi-block move); do not conflate README/v140.9 or old AAA_STATUS.md v89-v95 with current state. The live repository was verified on 2026-12-16: branch `dev`, HEAD `b6c18ab`, working tree clean and tracking `origin/dev`. Visual Studio Git executable verified at `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe`; use its absolute path if `git` is unavailable in the shell, without changing PATH or installing Git. No production source changes were made for this documentation task.
+Archive: VoxelIsoBlockEditor-main.zip, archive commit comment dc10b57626244bd69dfea99f80fb5e57afb30a46. Latest historical verification note v140.11 (multi-block move); do not conflate README/v140.9 or old AAA_STATUS.md v89-v95 with current state. The live repository was verified on 2026-12-16: branch `dev`, HEAD `73dcc77`, working tree clean and tracking `origin/dev`; this is the memory/checkpoint commit whose parent is `b6c18ab`. Visual Studio Git executable verified at `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe`; use its absolute path if `git` is unavailable in the shell, without changing PATH or installing Git. No production source or agent-configuration changes were made for this memory checkpoint.
 
 Read in order: this file → .github/copilot-instructions.md → docs/SESSION_RECOVERY.md → docs/memory/TASK_STATE.md → docs/memory/PROJECT_STATE.md → relevant memory/evidence → README.md → docs/QUALITY_REVIEW.md → docs/VALIDATION.md → affected source and relevant historical notes. Start with versions/AAA_VERIFICATION_v140_3_WPF_RENDERER_ARCHITECTURE_REFACTOR.txt, AAA_VERIFICATION_v140_5_WPF_VIEWPORT_COMPONENT_REFACTOR.txt, AAA_VERIFICATION_v140_10_WPF_GREEDY_CUBE_CAVITY_DISPOSE_README.txt and AAA_VERIFICATION_v140_11_MULTI_BLOCK_MOVE_TRANSACTION.txt (same folder). Historical verification notes are not fresh runtime evidence.
 
