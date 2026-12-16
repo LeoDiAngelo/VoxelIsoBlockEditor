@@ -2,13 +2,13 @@
 
 Uppdateras inkrementellt efter varje avslutad iteration. Behåll färdiga beslut i historik; ersätt inte planen i sin helhet.
 
-**NÄSTA: Q1-DECISION**
+**NÄSTA: Q2-FAULT**
 
 | ID | Prioritet | Tier | Beroenden | Acceptanskriterier | Status | Upplåsningsvillkor |
 | --- | --- | --- | --- | --- | --- | --- |
-| Q1-DECISION | P1 | A | — | Ägaren dokumenterar godkänn eller avstå för Q1-produktionsfix; förväntat röda evidensen bevaras. | Nästa | — |
-| Q1-FIX | P1 | A | Q1-DECISION | Sparse- och packed-regressioner passerar; dirty coverage kvitteras först efter giltig upload; cancellation och felvägar verifieras. | Blockerad | Ägaren godkänner uttryckligen produktionsfixen. |
-| Q2-FAULT | P1 | A | Q1-FIX | Worker-, snapshot- och uploadfel blir observerbara; oacknowledgerat arbete återhämtas; gammal scen publiceras inte. | Uppskjuten | Q1-FIX är implementerad och verifierad. |
+| Q1-DECISION | P1 | A | — | Ägaren dokumenterar godkänn eller avstå för Q1-produktionsfix; förväntat röda evidensen bevaras. | Klart — godkänt | — |
+| Q1-FIX | P1 | A | Q1-DECISION | Sparse- och packed-regressioner passerar; dirty coverage kvitteras först efter giltig upload; cancellation och felvägar verifieras. | Klart — QA/Reviewer PASS | — |
+| Q2-FAULT | P1 | A | Q1-FIX | Worker-, snapshot- och uploadfel blir observerbara; oacknowledgerat arbete återhämtas; gammal scen publiceras inte. | Nästa | — |
 | Q3-PERSIST | P1 | A | — | Begränsad parser och atomic save; misslyckad load bevarar scen; IBOX v1/v2 och JSON testas med fixtures. | Planerad | — |
 | Q4-WORLD | P1 | A | — | Ogiltiga operationer lämnar world, index, piece och selection konsekventa; palettegräns och transaktioner testas. | Planerad | — |
 | Q5-LIFECYCLE | P2 | B | Q2-FAULT | WPF/MonoGame unload-reload, resize, minimize/restore och graphics-reset verifieras på Windows. | Planerad | — |

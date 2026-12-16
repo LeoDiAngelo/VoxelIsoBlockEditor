@@ -147,6 +147,7 @@ internal sealed class BuildResult
     public readonly List<ChunkMeshData> Chunks;
     public readonly List<int> RebuiltChunkKeys;
     public readonly bool FullRebuild;
+    public int DirtyChunkCountForStats { get; set; } = -1;
     public double BuildMilliseconds;
 
     public BuildResult(int generation, long sceneId, int blockCount, List<ChunkMeshData> chunks, List<int> rebuiltChunkKeys, bool fullRebuild)

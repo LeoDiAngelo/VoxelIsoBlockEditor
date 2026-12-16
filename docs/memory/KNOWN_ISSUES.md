@@ -1,15 +1,15 @@
 # Kända problem och öppna blockerare
 
-Uppdaterad mot live HEAD `98f61df` och Q1-evidens 2026-12-16. Prioriteterna Q2–Q7 är tidigare statiska risker, inte ny runtime-verifiering. Ändra status först när kandidatens aktuella evidens stöder det.
+Uppdaterad mot live HEAD `872091e` och Q1-evidens 2026-12-16. Q2–Q7 är kvarstående tidigare källrisker; ändra status först när aktuell evidens stöder det.
 
 | ID | Prioritet | Status | Sammanfattning och evidens |
 |---|---|---|---|
-| Q1 | P1 | REPRODUCERAD / blockerad av ägarbeslut | Superseded dirty/full builds tappar coverage i sparse och packed. QA: 2 expected-red, 0 pass, 0 skipped. Full rapport i legacy `TEST_HISTORY.md` under `EV-20261216T025428Z-Q1-001-QA-R2`; produktionfix inte godkänd. |
+| Q1 | P1 | ÅTGÄRDAD / CPU-verifierad | Generationsmärkt coverage och sticky full rebuild; ack efter lyckad apply. QA: fem CPU-regressionstester PASS; Code Reviewer PASS. WPF/GPU-runtime ej verifierad. Se `Q1-FIX-EVIDENCE.md`. |
 | Q2 | P1 | ÖPPEN / källrisk | Worker/upload-fel, acknowledgement och återhämtning; se `docs/QUALITY_REVIEW.md` och `docs/VALIDATION.md`. |
 | Q3 | P1 | ÖPPEN / källrisk | Begränsad scene parser, atomic save/load och IBOX/JSON compatibility. |
 | Q4 | P1 | ÖPPEN / källrisk | Mutationsfel, palettegräns, occupancy/index/selection och transaktioner. |
 | Q5 | P2 | ÖPPEN / ej runtime-verifierad | WPF/GPU lifecycle, unload/reload, resize och graphics reset. |
 | Q6 | P2 | ÖPPEN / ej mätt | Snapshot/upload latency, frame-time percentiles, allocations och memory. |
-| Q7 | P2 | DELVIS ÅTGÄRDAD | XUnit-projekt och två Q1-testfall finns; breddad regression, runtime och CI-verifiering återstår. |
+| Q7 | P2 | DELVIS ÅTGÄRDAD | XUnit-projekt och fem Q1-regressionstester finns; bredare regression, runtime och CI-verifiering återstår. |
 
-Nästa steg är `Q1-DECISION` i `ROADMAP.md`: ägaren godkänner eller avstår från separat produktionsfix. Se arkitekturinvarianter i `PROJECT_STATE.md` och `ARCHITECTURE_DECISIONS.md`
+Nästa steg enligt roadmap är `Q2-FAULT`; Q1-kandidaten ligger ostagad och väntar på ägarens diffgranskning. Se arkitekturinvarianter i `PROJECT_STATE.md` och `ARCHITECTURE_DECISIONS.md`.

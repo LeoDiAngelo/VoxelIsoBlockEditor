@@ -25,13 +25,13 @@ public sealed class ChunkedVoxelRenderer : IDisposable
     private readonly IRenderChunkStore _chunkStore;
 
     private volatile bool _dirty = true;
-    private volatile bool _fullRebuildRequested = true;
     private readonly ChunkBuildScheduler _buildScheduler;
     private int _gridSize;
     private int _requestedGeneration;
     private int _uploadedGeneration;
     private readonly object _dirtyLock = new();
-    private readonly HashSet<int> _dirtyChunks = new();
+    private readonly Dictionary<int, int> _dirtyChunks = new();
+    private int? _fullRebuildGeneration = 0;
     private int _lastDirtyChunkCount;
     private int _lastRebuiltChunkCount;
     private bool _lastBuildWasFullRebuild = true;
@@ -83,9 +83,9 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         lock (_dirtyLock)
         {
             _dirtyChunks.Clear();
-            _fullRebuildRequested = markDirty;
-            _dirty = markDirty;
             unchecked { _requestedGeneration++; }
+            _fullRebuildGeneration = markDirty ? _requestedGeneration : null;
+            _dirty = markDirty;
             _uploadedGeneration = _requestedGeneration;
             _lastDirtyChunkCount = 0;
             _lastRebuiltChunkCount = 0;
@@ -102,10 +102,9 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         lock (_dirtyLock)
         {
             _dirtyChunks.Clear();
-            _fullRebuildRequested = true;
+            _fullRebuildGeneration = AdvanceGenerationLocked();
             _dirty = true;
             _gridSize = Math.Clamp(gridSize, 1, 256);
-            unchecked { _requestedGeneration++; }
         }
     }
 
@@ -129,29 +128,20 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         lock (_dirtyLock)
         {
             _gridSize = safeGridSize;
+            int generation = unchecked(_requestedGeneration + 1);
+            if (!_fullRebuildGeneration.HasValue && !_chunkStore.HasLiveChunks)
+                _fullRebuildGeneration = generation;
 
-            // Do not downgrade an already pending full rebuild. This can happen
-            // during load/test-switch before the first procedural shell has been
-            // uploaded. Partial dirty is only safe once a shell exists.
-            if (_fullRebuildRequested || !_chunkStore.HasLiveChunks)
-            {
-                _fullRebuildRequested = true;
-                _dirty = true;
-                unchecked { _requestedGeneration++; }
-                return;
-            }
+            AddDirtyProceduralChunk(cx, cy, cz, safeGridSize, generation);
+            if ((x & ChunkMask) == 0) AddDirtyProceduralChunk(cx - 1, cy, cz, safeGridSize, generation);
+            if ((x & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx + 1, cy, cz, safeGridSize, generation);
+            if ((y & ChunkMask) == 0) AddDirtyProceduralChunk(cx, cy - 1, cz, safeGridSize, generation);
+            if ((y & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx, cy + 1, cz, safeGridSize, generation);
+            if ((z & ChunkMask) == 0) AddDirtyProceduralChunk(cx, cy, cz - 1, safeGridSize, generation);
+            if ((z & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx, cy, cz + 1, safeGridSize, generation);
 
-            _fullRebuildRequested = false;
-            AddDirtyProceduralChunk(cx, cy, cz, safeGridSize);
-            if ((x & ChunkMask) == 0) AddDirtyProceduralChunk(cx - 1, cy, cz, safeGridSize);
-            if ((x & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx + 1, cy, cz, safeGridSize);
-            if ((y & ChunkMask) == 0) AddDirtyProceduralChunk(cx, cy - 1, cz, safeGridSize);
-            if ((y & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx, cy + 1, cz, safeGridSize);
-            if ((z & ChunkMask) == 0) AddDirtyProceduralChunk(cx, cy, cz - 1, safeGridSize);
-            if ((z & ChunkMask) == ChunkMask) AddDirtyProceduralChunk(cx, cy, cz + 1, safeGridSize);
-
+            _requestedGeneration = generation;
             _dirty = true;
-            unchecked { _requestedGeneration++; }
         }
     }
 
@@ -160,9 +150,8 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         lock (_dirtyLock)
         {
             _dirtyChunks.Clear();
-            _fullRebuildRequested = true;
+            _fullRebuildGeneration = AdvanceGenerationLocked();
             _dirty = true;
-            unchecked { _requestedGeneration++; }
         }
     }
 
@@ -171,9 +160,9 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         if (cx < 0 || cy < 0 || cz < 0) return;
         lock (_dirtyLock)
         {
-            _dirtyChunks.Add(CoordinateHelper.ChunkKey(cx, cy, cz));
+            int generation = AdvanceGenerationLocked();
+            AddDirtyChunk(cx, cy, cz, generation);
             _dirty = true;
-            unchecked { _requestedGeneration++; }
         }
     }
 
@@ -184,15 +173,15 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         int cz = z >> ChunkShift;
         lock (_dirtyLock)
         {
-            AddDirtyChunk(cx, cy, cz);
-            if ((x & ChunkMask) == 0) AddDirtyChunk(cx - 1, cy, cz);
-            if ((x & ChunkMask) == ChunkMask) AddDirtyChunk(cx + 1, cy, cz);
-            if ((y & ChunkMask) == 0) AddDirtyChunk(cx, cy - 1, cz);
-            if ((y & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy + 1, cz);
-            if ((z & ChunkMask) == 0) AddDirtyChunk(cx, cy, cz - 1);
-            if ((z & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy, cz + 1);
+            int generation = AdvanceGenerationLocked();
+            AddDirtyChunk(cx, cy, cz, generation);
+            if ((x & ChunkMask) == 0) AddDirtyChunk(cx - 1, cy, cz, generation);
+            if ((x & ChunkMask) == ChunkMask) AddDirtyChunk(cx + 1, cy, cz, generation);
+            if ((y & ChunkMask) == 0) AddDirtyChunk(cx, cy - 1, cz, generation);
+            if ((y & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy + 1, cz, generation);
+            if ((z & ChunkMask) == 0) AddDirtyChunk(cx, cy, cz - 1, generation);
+            if ((z & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy, cz + 1, generation);
             _dirty = true;
-            unchecked { _requestedGeneration++; }
         }
     }
 
@@ -201,45 +190,52 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         bool any = false;
         lock (_dirtyLock)
         {
+            int generation = unchecked(_requestedGeneration + 1);
             foreach (BlockPiece p in pieces)
             {
                 int cx = p.X >> ChunkShift;
                 int cy = p.Y >> ChunkShift;
                 int cz = p.Z >> ChunkShift;
-                AddDirtyChunk(cx, cy, cz);
+                AddDirtyChunk(cx, cy, cz, generation);
                 any = true;
 
                 if (!includeNeighbors)
                     continue;
 
-                if ((p.X & ChunkMask) == 0) AddDirtyChunk(cx - 1, cy, cz);
-                if ((p.X & ChunkMask) == ChunkMask) AddDirtyChunk(cx + 1, cy, cz);
-                if ((p.Y & ChunkMask) == 0) AddDirtyChunk(cx, cy - 1, cz);
-                if ((p.Y & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy + 1, cz);
-                if ((p.Z & ChunkMask) == 0) AddDirtyChunk(cx, cy, cz - 1);
-                if ((p.Z & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy, cz + 1);
+                if ((p.X & ChunkMask) == 0) AddDirtyChunk(cx - 1, cy, cz, generation);
+                if ((p.X & ChunkMask) == ChunkMask) AddDirtyChunk(cx + 1, cy, cz, generation);
+                if ((p.Y & ChunkMask) == 0) AddDirtyChunk(cx, cy - 1, cz, generation);
+                if ((p.Y & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy + 1, cz, generation);
+                if ((p.Z & ChunkMask) == 0) AddDirtyChunk(cx, cy, cz - 1, generation);
+                if ((p.Z & ChunkMask) == ChunkMask) AddDirtyChunk(cx, cy, cz + 1, generation);
             }
 
             if (any)
             {
+                _requestedGeneration = generation;
                 _dirty = true;
-                unchecked { _requestedGeneration++; }
             }
         }
     }
 
-    private void AddDirtyChunk(int cx, int cy, int cz)
+    private int AdvanceGenerationLocked()
     {
-        if (cx < 0 || cy < 0 || cz < 0) return;
-        _dirtyChunks.Add(CoordinateHelper.ChunkKey(cx, cy, cz));
+        unchecked { _requestedGeneration++; }
+        return _requestedGeneration;
     }
 
-    private void AddDirtyProceduralChunk(int cx, int cy, int cz, int gridSize)
+    private void AddDirtyChunk(int cx, int cy, int cz, int generation)
+    {
+        if (cx < 0 || cy < 0 || cz < 0) return;
+        _dirtyChunks[CoordinateHelper.ChunkKey(cx, cy, cz)] = generation;
+    }
+
+    private void AddDirtyProceduralChunk(int cx, int cy, int cz, int gridSize, int generation)
     {
         if (cx < 0 || cy < 0 || cz < 0) return;
         int chunksPerAxis = CoordinateHelper.ChunksPerAxis(gridSize);
         if (cx >= chunksPerAxis || cy >= chunksPerAxis || cz >= chunksPerAxis) return;
-        _dirtyChunks.Add(CoordinateHelper.ChunkKey(cx, cy, cz));
+        _dirtyChunks[CoordinateHelper.ChunkKey(cx, cy, cz)] = generation;
     }
 
     public void Dispose()
@@ -247,7 +243,12 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         _buildScheduler.Dispose();
 
         _chunkStore.Clear();
-        lock (_dirtyLock) _dirtyChunks.Clear();
+        lock (_dirtyLock)
+        {
+            _dirtyChunks.Clear();
+            _fullRebuildGeneration = null;
+            _dirty = false;
+        }
     }
 
 
@@ -277,8 +278,7 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             if (!_dirty)
                 return;
 
-            _dirty = false;
-            fullRebuild = _fullRebuildRequested;
+            fullRebuild = _fullRebuildGeneration.HasValue;
             localGridSize = Math.Clamp(gridSize, 1, 256);
             _gridSize = localGridSize;
             chunksPerAxis = CoordinateHelper.ChunksPerAxis(localGridSize);
@@ -287,15 +287,12 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             if (dirtyCount > 0)
             {
                 int dirtyIndex = 0;
-                foreach (int key in _dirtyChunks)
+                foreach (int key in _dirtyChunks.Keys)
                     dirtyKeys[dirtyIndex++] = key;
                 dirtyCount = dirtyIndex;
             }
 
             dirtyChunkCountForStats = fullRebuild ? chunksPerAxis * chunksPerAxis * chunksPerAxis : dirtyCount;
-            _lastDirtyChunkCount = dirtyChunkCountForStats;
-            _dirtyChunks.Clear();
-            _fullRebuildRequested = false;
             generation = _requestedGeneration;
         }
 
@@ -303,6 +300,8 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         {
             if (dirtyKeys.Length > 0)
                 ArrayPool<int>.Shared.Return(dirtyKeys, clearArray: false);
+            lock (_dirtyLock)
+                _dirty = _fullRebuildGeneration.HasValue || _dirtyChunks.Count > 0;
             return;
         }
 
@@ -335,8 +334,7 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             ownsDeletedSnapshot,
             buildFocus);
 
-        if (!_buildScheduler.TryStart(source))
-            MarkAllDirty();
+        _buildScheduler.TryStart(source);
     }
 
     public void EnsureBuilt(GraphicsDevice graphicsDevice, VoxelWorld? world, int gridSize)
@@ -360,22 +358,18 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             if (!_dirty)
                 return;
 
-            _dirty = false;
-            fullRebuild = _fullRebuildRequested;
+            fullRebuild = _fullRebuildGeneration.HasValue;
             dirtyCount = fullRebuild ? 0 : _dirtyChunks.Count;
             dirtyKeys = dirtyCount == 0 ? Array.Empty<int>() : ArrayPool<int>.Shared.Rent(dirtyCount);
             if (dirtyCount > 0)
             {
                 int dirtyIndex = 0;
-                foreach (int key in _dirtyChunks)
+                foreach (int key in _dirtyChunks.Keys)
                     dirtyKeys[dirtyIndex++] = key;
                 dirtyCount = dirtyIndex;
             }
 
             dirtyChunkCountForStats = fullRebuild ? -1 : dirtyCount;
-            _lastDirtyChunkCount = dirtyChunkCountForStats;
-            _dirtyChunks.Clear();
-            _fullRebuildRequested = false;
             generation = _requestedGeneration;
         }
 
@@ -383,6 +377,8 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         {
             if (dirtyKeys.Length > 0)
                 ArrayPool<int>.Shared.Return(dirtyKeys, clearArray: false);
+            lock (_dirtyLock)
+                _dirty = _fullRebuildGeneration.HasValue || _dirtyChunks.Count > 0;
             return;
         }
 
@@ -398,8 +394,7 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             dirtyChunkCountForStats,
             buildFocus);
 
-        if (!_buildScheduler.TryStart(source))
-            MarkAllDirty();
+        _buildScheduler.TryStart(source);
     }
 
     public void EnsureBuilt(GraphicsDevice graphicsDevice, ObservableCollection<BlockPiece>? pieces, int gridSize)
@@ -425,22 +420,18 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             if (!_dirty)
                 return;
 
-            _dirty = false;
-            fullRebuild = _fullRebuildRequested;
+            fullRebuild = _fullRebuildGeneration.HasValue;
             dirtyCount = fullRebuild ? 0 : _dirtyChunks.Count;
             dirtyKeys = dirtyCount == 0 ? Array.Empty<int>() : ArrayPool<int>.Shared.Rent(dirtyCount);
             if (dirtyCount > 0)
             {
                 int dirtyIndex = 0;
-                foreach (int key in _dirtyChunks)
+                foreach (int key in _dirtyChunks.Keys)
                     dirtyKeys[dirtyIndex++] = key;
                 dirtyCount = dirtyIndex;
             }
 
             dirtyChunkCountForStats = fullRebuild ? -1 : dirtyCount;
-            _lastDirtyChunkCount = dirtyChunkCountForStats;
-            _dirtyChunks.Clear();
-            _fullRebuildRequested = false;
             generation = _requestedGeneration;
         }
 
@@ -448,6 +439,8 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         {
             if (dirtyKeys.Length > 0)
                 ArrayPool<int>.Shared.Return(dirtyKeys, clearArray: false);
+            lock (_dirtyLock)
+                _dirty = _fullRebuildGeneration.HasValue || _dirtyChunks.Count > 0;
             return;
         }
 
@@ -463,8 +456,7 @@ public sealed class ChunkedVoxelRenderer : IDisposable
             dirtyChunkCountForStats,
             buildFocus);
 
-        if (!_buildScheduler.TryStart(source))
-            MarkAllDirty();
+        _buildScheduler.TryStart(source);
     }
 
     public void Draw(GraphicsDevice graphicsDevice, BasicEffect effect, BoundingFrustum frustum, Matrix world, Vector3 workspaceOffset, bool enableFrustumCulling, out int visibleChunks, out int drawCalls)
@@ -561,19 +553,53 @@ public sealed class ChunkedVoxelRenderer : IDisposable
         if (result is null)
             return;
 
-        _uploadedGeneration = result.Generation;
-        _lastBuildMilliseconds = result.BuildMilliseconds;
-        _lastRebuiltChunkCount = result.RebuiltChunkKeys.Count;
-        _lastBuildWasFullRebuild = result.FullRebuild;
+        try
+        {
+            RenderChunkStoreStats storeStats = _chunkStore.ApplyBuildResult(graphicsDevice, result);
+            lock (_dirtyLock)
+            {
+                if (result.SceneId != _buildScheduler.SceneId)
+                    return;
 
-        RenderChunkStoreStats storeStats = _chunkStore.ApplyBuildResult(graphicsDevice, result);
-        RecalculateStats(result.BlockCount, storeStats);
+                if (result.FullRebuild &&
+                    _fullRebuildGeneration is int fullRebuildGeneration &&
+                    IsGenerationAtOrBefore(fullRebuildGeneration, result.Generation))
+                {
+                    _fullRebuildGeneration = null;
+                }
 
-        // The CPU build result contains transient vertex arrays that have now been
-        // copied into GPU VertexBuffers. Do not keep them alive through renderer state.
-        // GC policy is deliberately not controlled from the render/apply path.
-        result.ClearTransientMeshData();
+                List<int>? acknowledgedKeys = null;
+                foreach ((int key, int dirtyGeneration) in _dirtyChunks)
+                {
+                    if (IsGenerationAtOrBefore(dirtyGeneration, result.Generation))
+                        (acknowledgedKeys ??= new List<int>()).Add(key);
+                }
+
+                if (acknowledgedKeys is not null)
+                {
+                    foreach (int key in acknowledgedKeys)
+                        _dirtyChunks.Remove(key);
+                }
+
+                _dirty = _fullRebuildGeneration.HasValue || _dirtyChunks.Count > 0;
+                _uploadedGeneration = result.Generation;
+                _lastDirtyChunkCount = result.DirtyChunkCountForStats;
+                _lastBuildMilliseconds = result.BuildMilliseconds;
+                _lastRebuiltChunkCount = result.RebuiltChunkKeys.Count;
+                _lastBuildWasFullRebuild = result.FullRebuild;
+                RecalculateStats(result.BlockCount, storeStats);
+            }
+        }
+        finally
+        {
+            // The store consumes result data synchronously. Release the transient
+            // CPU mesh lists even if a GPU upload fails; dirty intent remains queued.
+            result.ClearTransientMeshData();
+        }
     }
+
+    private static bool IsGenerationAtOrBefore(int candidate, int acknowledged)
+        => unchecked(acknowledged - candidate) >= 0;
 
     private void RecalculateStats(int blockCount, RenderChunkStoreStats storeStats)
     {

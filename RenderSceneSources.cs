@@ -77,7 +77,11 @@ internal sealed class SparseVoxelSceneSource : IVoxelSceneSource
     }
 
     public BuildResult Build(CancellationToken cancellationToken)
-        => ChunkMeshBuilder.BuildSnapshot(_snapshot, cancellationToken);
+    {
+        BuildResult result = ChunkMeshBuilder.BuildSnapshot(_snapshot, cancellationToken);
+        result.DirtyChunkCountForStats = DirtyChunkCountForStats;
+        return result;
+    }
 
     public void Dispose()
     {
@@ -135,7 +139,11 @@ internal sealed class PackedFullGridSceneSource : IVoxelSceneSource
     public int DirtyChunkCountForStats { get; }
 
     public BuildResult Build(CancellationToken cancellationToken)
-        => ProceduralFullGridBuilder.Build(GridSize, Generation, SceneId, FullRebuild, _dirtyChunkKeys, _dirtyChunkCount, _deletedCellKeys, _deletedCellCount, _buildFocus, cancellationToken);
+    {
+        BuildResult result = ProceduralFullGridBuilder.Build(GridSize, Generation, SceneId, FullRebuild, _dirtyChunkKeys, _dirtyChunkCount, _deletedCellKeys, _deletedCellCount, _buildFocus, cancellationToken);
+        result.DirtyChunkCountForStats = DirtyChunkCountForStats;
+        return result;
+    }
 
     public void Dispose()
     {
