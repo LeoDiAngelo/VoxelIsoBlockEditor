@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +19,21 @@ internal sealed class ChunkBuildScheduler : IDisposable
     private int _buildSerial;
     private long _sceneId;
     private bool _disposed;
+    private readonly ConcurrentDictionary<int, Task>? _testWorkerTasks;
+    private readonly Action<int>? _beforeBuild;
+    private readonly Action<int>? _afterBuild;
+
+    public ChunkBuildScheduler()
+    {
+    }
+
+    internal ChunkBuildScheduler(Action<int>? beforeBuild, Action<int>? afterBuild)
+    {
+        _beforeBuild = beforeBuild;
+        _afterBuild = afterBuild;
+        if (beforeBuild is not null || afterBuild is not null)
+            _testWorkerTasks = new ConcurrentDictionary<int, Task>();
+    }
 
     public bool IsBusy => Volatile.Read(ref _buildRunning) != 0;
 
@@ -90,9 +106,16 @@ internal sealed class ChunkBuildScheduler : IDisposable
         }
 
         int buildSerial = Interlocked.Increment(ref _buildSerial);
-        Task.Run(() => RunBuild(source, token, buildSerial));
+        int generation = source.Generation;
+        Task workerTask = Task.Run(() => RunBuild(source, token, buildSerial, generation));
+        _testWorkerTasks?.AddOrUpdate(generation, workerTask, (_, previous) => Task.WhenAll(previous, workerTask));
         return true;
     }
+
+    internal Task? GetWorkerCompletionForTest(int generation)
+        => _testWorkerTasks is not null && _testWorkerTasks.TryGetValue(generation, out Task? workerTask)
+            ? workerTask
+            : null;
 
     public BuildResult? TakePendingResult(int requestedGeneration, int uploadedGeneration)
     {
@@ -120,11 +143,12 @@ internal sealed class ChunkBuildScheduler : IDisposable
         }
     }
 
-    private void RunBuild(IVoxelSceneSource source, CancellationToken token, int buildSerial)
+    private void RunBuild(IVoxelSceneSource source, CancellationToken token, int buildSerial, int generation)
     {
         Stopwatch sw = Stopwatch.StartNew();
         try
         {
+            _beforeBuild?.Invoke(generation);
             token.ThrowIfCancellationRequested();
             BuildResult result = source.Build(token);
             sw.Stop();
@@ -141,6 +165,7 @@ internal sealed class ChunkBuildScheduler : IDisposable
             source.Dispose();
             if (Volatile.Read(ref _buildSerial) == buildSerial)
                 Interlocked.Exchange(ref _buildRunning, 0);
+            _afterBuild?.Invoke(generation);
         }
     }
 

@@ -10,5 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.WpfInterop" Version="1.9.2" />
+    <Compile Remove="tests/**/*.cs" />
+    <InternalsVisibleTo Include="VoxelIsoBlockEditor.Tests" />
   </ItemGroup>
 </Project>

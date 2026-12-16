@@ -22,11 +22,11 @@ public sealed class ChunkedVoxelRenderer : IDisposable
     public const int ChunkSize = CoordinateHelper.ChunkSize;
     private const int ChunkShift = CoordinateHelper.ChunkShift;
     private const int ChunkMask = CoordinateHelper.ChunkMask;
-    private readonly RenderChunkStore _chunkStore = new();
+    private readonly IRenderChunkStore _chunkStore;
 
     private volatile bool _dirty = true;
     private volatile bool _fullRebuildRequested = true;
-    private readonly ChunkBuildScheduler _buildScheduler = new();
+    private readonly ChunkBuildScheduler _buildScheduler;
     private int _gridSize;
     private int _requestedGeneration;
     private int _uploadedGeneration;
@@ -40,6 +40,17 @@ public sealed class ChunkedVoxelRenderer : IDisposable
 
     private MeshStats _stats;
     public MeshStats Stats => _stats;
+
+    public ChunkedVoxelRenderer()
+        : this(new ChunkBuildScheduler(), new RenderChunkStore())
+    {
+    }
+
+    internal ChunkedVoxelRenderer(ChunkBuildScheduler buildScheduler, IRenderChunkStore chunkStore)
+    {
+        _buildScheduler = buildScheduler;
+        _chunkStore = chunkStore;
+    }
 
     public readonly record struct MeshStats(
         int Chunks,

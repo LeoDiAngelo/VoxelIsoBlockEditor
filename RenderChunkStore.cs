@@ -7,7 +7,23 @@ namespace IsoBlockCharacterEditor;
 /// Owns live GPU chunks: the lookup map, stable draw list and DynamicVertexBuffer lifetime.
 /// CPU builders produce ChunkMeshData; this store is the only place that turns it into GPU buffers.
 /// </summary>
-internal sealed class RenderChunkStore : IDisposable
+internal interface IRenderChunkStore : IDisposable
+{
+    bool HasLiveChunks { get; }
+    RenderChunkStoreStats ApplyBuildResult(GraphicsDevice graphicsDevice, BuildResult result);
+    void Draw(
+        GraphicsDevice graphicsDevice,
+        BasicEffect effect,
+        BoundingFrustum frustum,
+        bool enableFrustumCulling,
+        byte surfaceFilterMask,
+        bool useSurfaceFilter,
+        out int visibleChunks,
+        out int drawCalls);
+    void Clear();
+}
+
+internal sealed class RenderChunkStore : IRenderChunkStore
 {
     private readonly List<RenderChunk> _chunks = new(512);
     private readonly Dictionary<int, RenderChunk> _chunkMap = new(512);

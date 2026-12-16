@@ -52,3 +52,26 @@ Do not erase history; if local repo differs, append a reconciliation record afte
 - Next action: owner checks model picker/Manage models, selects GPT-6 Luna if available, then verifies direct use and delegated-agent behavior. Review any future repository config diff separately.
 - Publication state: PREPARED; append PUBLISHED marker only after HANDOVER and TASK_STATE pointers are verified.
 - Publication marker: PUBLISHED CP-20261216T012258Z-Q1-UI-MODEL. HANDOVER and TASK_STATE match; owner UI-model preference recorded; Q1 remains paused.
+
+## CP-20261216T023838Z-Q1-001-DEV-R2 — PREPARED
+- Previous published checkpoint: CP-20261216T012258Z-Q1-UI-MODEL. Task Q1-001; date 2026-12-16; Developer repair round 2/2; model not exposed.
+- Owner supplied the final bounded repair scope and two read-only QA findings: worker tasks were not joined before disposal; packed output comparison omitted triangle grouping/winding. No other writer was observed.
+- Baseline: repository `C:\Users\svele\source\repos\VoxelIsoBlockEditor`, branch `dev`, HEAD `d46b1c645d555340bdca947387b9697eee26e77d`; no staged changes. The accepted code candidate is exactly five tracked code/project files and two untracked test files. Hashes and candidate fingerprint are in TASK_STATE.md. No dirty-coverage production behavior changed.
+- Completed: tests now await bounded actual worker Tasks, with safe no-dispose/deferred-root timeout behavior; mesh assertions compare order-independent triangle multisets with cyclic canonicalization preserving winding. Both tests remain expected-red exclusively on the known Q1 dirty-coverage behavior.
+- Evidence: EV-20261216T023838Z-Q1-001-DEV-R2. Discovery PASS (2 tests); tests expected-red only (2 failed, 0 passed/skipped; packed missing cavity triangle; sparse missing chunk); Debug and Release solution builds PASS (0 warnings/errors each); git diff --check PASS. Cleanup success path observed; timeout/fault/disposal error paths not exercised. No restore, GUI/GPU runtime, performance or CI evidence.
+- Repair budget exhausted at 2/2. No commit, push, merge, package/framework changes, or branch switch.
+- Next: hand exact candidate to independent QA and Reviewer; owner approval required for any further repair and for the production dirty-coverage fix.
+- Publication state: PREPARED; HANDOVER and TASK_STATE pointers updated. Verify evidence and pointers before adding PUBLISHED marker.
+- Publication marker: PUBLISHED CP-20261216T023838Z-Q1-001-DEV-R2. HANDOVER and TASK_STATE pointers match; the exact candidate and evidence record are preserved above.
+
+## CP-20261216T025428Z-Q1-001-CLOSE — PREPARED
+- Previous published checkpoint: CP-20261216T023838Z-Q1-001-DEV-R2. Task Q1-001; date 2026-12-16; role Orchestrator; delegated model identities not exposed.
+- Owner-authorized scope: implement minimal separate xUnit project and deterministic sparse/packed Q1 reproductions, with internal behavior-neutral seam only as needed; no production dirty-coverage fix and no commit/push/merge.
+- Baseline/candidate: repo `C:\Users\svele\source\repos\VoxelIsoBlockEditor`, branch `dev`, HEAD/base `d46b1c645d555340bdca947387b9697eee26e77d`, tracking `origin/dev`. Code/test candidate is seven files with hashes/fingerprint in TASK_STATE.md. Current worktree also contains memory checkpoint updates; no staged changes. No Git publication.
+- Developer completed implementation and two repair rounds. QA reran exactly two tests: 2 failed as expected, 0 passed/skipped; sparse dirty coverage misses chunk 0; packed geometry misses the first deleted-cell cavity triangle. Code Reviewer verdict PASS for the test/instrumentation candidate only and confirms known Q1 dirty coverage remains P1. Full cleanup failure branches and GUI/GPU runtime were not exercised.
+- Build evidence: Developer reports restore and baseline/final Debug/Release builds passed; baseline had one existing NETSDK1206 warning each, final builds reported zero warnings/errors. QA did not repeat full builds. `git diff --check` PASS. Reviewer lacked raw logs and did not rerun tests/builds; QA's actual test run remains the independent test evidence.
+- Developer changed checkpoint files despite explicit handoff instruction to leave memory to Orchestrator. Changes were preserved, inspected and reconciled; no attempt was made to revert or overwrite them. PROJECT_STATE.md was found stale and updated to match live candidate and evidence.
+- Repair round 2/2 exhausted. No production fix authorized; no model ID for specialists exposed. No commit, push, merge, branch switch, package change or framework retarget.
+- Next action: await owner decision on separate authorization for production dirty-coverage fix. Q1 remains an application-correctness blocker; expected-red test PASS is not a release gate.
+- Publication state: PREPARED; HANDOVER and TASK_STATE point to this ID. Verify references and append matching PUBLISHED marker only after final integrity check.
+- Publication marker: PUBLISHED CP-20261216T025428Z-Q1-001-CLOSE. HANDOVER and TASK_STATE pointers match; QA and Reviewer evidence references resolve; Q1 remains open pending owner decision on the production dirty-coverage fix.
